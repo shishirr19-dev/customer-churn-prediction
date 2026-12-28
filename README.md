@@ -1,10 +1,12 @@
-# Customer churn prediction
+# Customer Churn Prediction
 
-This project prepares customer data and predicts churn with a decision tree and a random forest. `Customer_Churn_Train.csv` has known churn outcomes. `Customer_Churn_Test_no_labels.csv` has no outcomes, so we can generate predictions for it but cannot measure their accuracy.
+This project uses customer data to predict who might leave a service. It tries two models: a decision tree and a random forest.
 
-## Run the scripts
+`Customer_Churn_Train.csv` includes the known answers. `Customer_Churn_Test_no_labels.csv` does not, so the models make predictions for those customers.
 
-From this folder, use Python 3.13 and run:
+## Run the project
+
+Use Python 3.13. Open a terminal in this folder and run:
 
 ```powershell
 python -m pip install -r requirements.txt
@@ -13,18 +15,16 @@ python DecisionTree_CPD.py
 python RandomForest_CPD.py
 ```
 
-The feature script writes two processed CSVs and a correlation CSV. Each model writes a prediction CSV, an ROC chart, and a confusion matrix chart. These files appear in this folder and are ignored by Git.
-
-The charts measure performance on a held-out 30% of the labeled training data. The prediction CSVs contain one prediction per customer in the unlabeled test data.
+The first script prepares the data. The other two create prediction CSV files and charts. The charts show how each model performed on some of the training data. The new files are saved in this folder.
 
 ## Run the tests
-
-The tests check data preparation, class balancing, prediction files, and generated charts. Run them with:
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
+The tests check that data is prepared correctly and that the scripts create the expected files.
+
 ## GitHub Actions
 
-The workflow runs the tests on every push and pull request. After a successful push, or when you start it manually, it runs all three scripts and uploads their CSVs and charts as a `customer-churn-results` artifact. Open the workflow run in GitHub's **Actions** tab to download it. This project produces files rather than a deployed app.
+GitHub runs the tests when you push changes or open a pull request. After a push passes the tests, it also runs the scripts. To download the results, open the run in the **Actions** tab and look for the `customer-churn-results` file. You can also start the workflow manually from the Actions tab.
