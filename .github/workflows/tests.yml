@@ -1,0 +1,52 @@
+name: Python tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run tests
+        env:
+          MPLBACKEND: Agg
+        run: python -m unittest discover -s tests -v
+
+      - name: Generate results
+        if: github.event_name != 'pull_request'
+        env:
+          MPLBACKEND: Agg
+        run: |
+          python feature_engineering.py
+          python DecisionTree_CPD.py
+          python RandomForest_CPD.py
+
+      - name: Upload results
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: customer-churn-results
+          path: |
+            feature_engineered_*.csv
+            linear_correlation.csv
+            Churn_Prediction_*.csv
+            *_ROC.png
+            *_ConfusionMatrix.png
+          if-no-files-found: error

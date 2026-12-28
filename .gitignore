@@ -1,0 +1,16 @@
+# Local Python files
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Results created by the scripts
+feature_engineered_*.csv
+linear_correlation.csv
+Churn_Prediction_*.csv
+*_ROC.png
+*_ConfusionMatrix.png
+outputs/
+
+# This workspace sometimes adds its own hooks here.
+.github/modernize/
