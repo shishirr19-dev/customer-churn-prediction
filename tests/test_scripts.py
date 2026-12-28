@@ -21,6 +21,18 @@ TEST_DATA = pd.read_csv(ROOT / "Customer_Churn_Test_no_labels.csv")
 
 
 class DataPreparationTests(unittest.TestCase):
+    def test_models_repair_missing_charge_without_changing_input(self):
+        sample = pd.read_csv(ROOT / "Customer_Churn_Train.csv").head(2).copy()
+        sample.loc[0, "total_day_minutes"] = 100.0
+        sample.loc[0, "total_day_charge"] = np.nan
+        minutes = sample.loc[0, "total_day_minutes"]
+
+        for model in (decision_tree, random_forest):
+            with self.subTest(model=model.__name__):
+                clean = model.preprocess_dataframe(sample)
+                self.assertAlmostEqual(clean.loc[0, "total_day_charge"], minutes * 0.17)
+                self.assertTrue(pd.isna(sample.loc[0, "total_day_charge"]))
+
     def test_models_fill_missing_features_and_encode_plans(self):
         sample = pd.read_csv(ROOT / "Customer_Churn_Train.csv").head(100)
 
@@ -92,6 +104,7 @@ class ScriptOutputTests(unittest.TestCase):
 
                 predictions = pd.read_csv(paths["PREDICTION_OUTPUT_PATH"])
                 self.assertEqual(len(predictions), len(TEST_DATA))
+                self.assertEqual(predictions.columns.tolist(), ["Prediction (churn)"])
                 self.assertTrue(predictions["Prediction (churn)"].isin([0, 1]).all())
                 self.assertGreater(paths["ROC_OUTPUT_PATH"].stat().st_size, 0)
                 self.assertGreater(paths["CONFUSION_MATRIX_OUTPUT_PATH"].stat().st_size, 0)
